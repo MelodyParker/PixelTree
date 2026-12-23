@@ -167,6 +167,21 @@ class MoveLeft(Effect):
             pixels.show()
             # await asyncio.sleep(0.1)
 
+@engine.register_effect_factory("move-forward", name="Move Forward",
+                                description="Travels forward through pixels spatially",
+                                params=[])
+class MoveForward(Effect):
+    @staticmethod
+    async def run(pixels, *args, **kwargs):
+
+        sorted_pixels = dict(sorted(pixel_data.items(), key=lambda item: item[1]["z"]))
+        # while True:
+        pixels.fill((0, 0, 0))
+        for pixel in sorted_pixels:
+            pixels[pixel] = (255, 255, 255)
+            pixels.show()
+            # await asyncio.sleep(0.1)
+
 @engine.register_effect_factory("alternating-colors", name="Alternate Colors",
                                 description="Alternates pixels with the given colors",
                                 params=[{"type": "list color", "name": "Colors"},
