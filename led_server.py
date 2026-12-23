@@ -158,13 +158,13 @@ async def effects_api():
 
 @app.route("/effect/run", methods=["POST"])
 async def run_effect():
-    json_data = request.get_json(silent=True)
+    # In Quart, request.get_json() must be awaited
+    json_data = await request.get_json(silent=True)
     if not json_data or "id" not in json_data:
         return jsonify({"status": "error", "error": "Missing effect 'id' in JSON payload"}), 400
 
     effect_id = json_data["id"]
     params = {key: val for key, val in json_data.items() if key != "id"}
-    print(f"JSON DATA:\n{json_data}")
 
     try:
         await engine.run_effect(effect_id, **params)
@@ -176,6 +176,7 @@ async def run_effect():
         "id": effect_id,
         "message": f"Effect '{effect_id}' started."
     }), 200
+
 
 @app.route("/calibrate/<int:pixel>")
 async def calibrate(pixel):
