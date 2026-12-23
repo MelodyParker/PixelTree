@@ -196,6 +196,7 @@ class GradientEffect(Effect):
                 bg = lerp(b1, b2, frac)
                 pixels[pixel_num] = gamma_correct((rg, gg, bg))
             pixels.show()
+            offset += 1
             await asyncio.sleep(duration / num_pixels)
 
 
