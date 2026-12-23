@@ -185,7 +185,7 @@ class GradientEffect(Effect):
         while True:
             for i, pixel in enumerate(pixels):
                 pixel_num = (i - offset * direction) % num_pixels
-                num = (pixel_num / num_pixels) * (num_colors - 1)
+                num = (i / num_pixels) * (num_colors - 1)
                 color_1 = math.floor(num)
                 color_2 = math.ceil(num)
                 frac = num - color_1
