@@ -136,6 +136,7 @@ class AlternatingColorsEffect(Effect):
             for i, pixel in enumerate(pixels):
                 color = colors[(i + offset) % num_colors]
                 pixels[i] = gamma_correct(color)
+            print("here")
             pixels.show()
             offset -= direction
             await asyncio.sleep(duration)
