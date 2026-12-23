@@ -12,8 +12,8 @@ from effects_engine.Effects_Engine import Effects_Engine
 
 # Configure the system variables
 PIXEL_PIN = board.D18       # GPIO pin used
-NUM_PIXELS = 150             # Number of NeoPixels in your strip
-BRIGHTNESS = 0.3            # Set brightness level (0.0 to 1.0)
+NUM_PIXELS = 250             # Number of NeoPixels in your strip
+BRIGHTNESS = 1.0            # Set brightness level (0.0 to 1.0)
 
 # Initialize the NeoPixel strip
 pixels = neopixel.NeoPixel(
@@ -185,7 +185,7 @@ async def run_effect():
 @app.route("/calibrate/<int:pixel>")
 def calibrate(pixel):
     pixels.fill((0,0,0))
-    pixels[pixel] = (255, 255, 255)
+    pixels[pixel] = (255, 0, 0)
     pixels.show()
     return f"{pixel}"
 

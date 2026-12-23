@@ -6,7 +6,7 @@ from effects_engine.Effects_Engine import Effects_Engine
 import math
 
 PIXEL_PIN = board.D18
-NUM_PIXELS = 50
+NUM_PIXELS = 250
 BRIGHTNESS = 1.0
 
 def gamma_correct(color):
@@ -139,17 +139,21 @@ async def main():
         while True:
             # await engine.run_effect("alternating-colors", [(228, 3, 3), (255, 140, 0), (255, 237, 0), (0, 128, 38), (0, 76, 255), (115, 41, 130)], True, 2, 1)
             # await engine.run_effect("fill-rgb", rgb=(255, 255, 255), pixels=pixels[::2])
-            await engine.run_effect("gradient", colors=[(255, 255, 0), (255, 255, 0), (255, 0, 255), (255, 0, 255), (255, 255, 0), (255, 255, 0)])
+            # await engine.run_effect("gradient", colors=[(255, 0, 0), (255, 165, 0), (255, 255, 0), (0, 255, 0), (0, 0, 255), (255, 0, 255)])
+            # await asyncio.sleep(2)
+            # await engine.run_effect("flash-colors", colors=[(255, 0, 0), (0, 255, 0), (0, 0, 255)], durations=[0.3, 0.3, 0.4]) # make it green?
+            # await asyncio.sleep(1)
+            await engine.run_effect("alternating-colors", colors=[(230, 50, 185), (255, 255, 255), (190, 0, 255), (0, 0, 200)], direction=1, duration=0.75, move=True)
+            # await engine.run_effect("alternating-colors", colors=[(200, 0, 0), (0, 200, 0), (0, 0, 200)], direction=1, duration=0, move=True)
+            # await engine.run_effect("alternating-colors", colors=[(255, 0, 0), (0, 255, 0), (255, 255, 255)], direction=1, duration=0.75, move=True)
             await asyncio.sleep(float('inf'))
-            # await engine.run_effect("flash-colors", [(255, 0, 0), (0, 255, 0), (0, 0, 255)], [0.3, 0.3, 0.4]) # make it green?
-            # await asyncio.sleep(3)
             # await engine.run_effect("off")
             # await asyncio.sleep(0.3)
-            # await engine.run_effect("fill-rgb", (255, 255, 0))
+            # await engine.run_effect("fill-rgb", rgb=(255, 255, 0))
             # await asyncio.sleep(1)
             # await engine.run_effect("off")
             # await asyncio.sleep(0.3)
-            # await engine.run_effect("flash-colors", [(255, 255, 0), (0, 255, 255), (255, 0, 255)], [1, 1, 1])
+            # await engine.run_effect("flash-colors", colors=[(255, 255, 0), (0, 255, 255), (255, 0, 255)], durations=[1, 1, 1])
             # await asyncio.sleep(4)
             # await engine.run_effect("off")
             # await asyncio.sleep(0.3)
