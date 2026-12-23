@@ -1,34 +1,55 @@
-import cv2, time, requests, json
-import numpy as np
-camera = cv2.VideoCapture(0)
-last_time = time.time()
-current_time = time.time()
+import time
+import cv2
+import requests
 
-data = []
 
-for i in range(50):
+NUM_PIXELS = 150
 
-    requests.get(f"http://pi-tree:5000/calibrate/{i}")
-    current_time = time.time()
-    
-    time.sleep(0.05)
-    # success, frame = camera.read()
-    # if not success:
-    #     print("error getting frame")
-    #     break
-    # print(frame.shape)
-    # new_frame = np.mean(frame, axis=2)
-    # flat_idx = np.argmax(new_frame) 
+calibration_mode = "plus-x"
 
-    # # 2. Convert to (row, col) coordinates
-    # row, col = np.unravel_index(flat_idx, new_frame.shape)
-    # print(f"Brightest pixel: ({row}, {col})")
-    # data.append((row, col))
-    # # for y in frame.shape[0]:
-    # #     for x in frame.shape[1]:
-    # #         print(frame[y][x])
-    # last_time = current_time
-    # cv2.imshow("hello", frame)
+# Open the default webcam (index 0) once before the loop
+cap = cv2.VideoCapture(1)
 
-# with open("calibration.json", "w") as f:
-#     json.dump(data, f)
+if not cap.isOpened():
+    raise RuntimeError("Could not open webcam.")
+
+try:
+    for i in range(NUM_PIXELS):
+        # 1. Make the HTTP request
+        endpoint = f"http://pi-tree:5000/calibrate/{i}"
+        response = requests.get(endpoint, timeout=5)
+        response.raise_for_status()
+        print(f"[{i}] Request to {endpoint} succeeded (Status: {response.status_code})")
+
+        # Optional: brief pause for physical movement/camera exposure to settle
+        time.sleep(0.5)
+
+        # Flush a couple of buffered frames so you get the freshest image
+        for _ in range(3):
+            cap.read()
+
+        # 2. Take a picture
+        ret, frame = cap.read()
+        if ret:
+            filename = f"pixel_{i}.jpg"
+            cv2.imwrite(filename, frame)
+            print(f"[{i}] Saved {filename}")
+
+            # 3. Display the captured frame in a window
+            cv2.imshow("Captured Frame", frame)
+            # Wait 1000ms (1 second) so the window updates and stays visible.
+            # Press 'q' while the window is focused to exit early.
+            if cv2.waitKey(200) & 0xFF == ord("q"):
+                print("Exited early by user.")
+                break
+        else:
+            print(f"[{i}] Failed to grab frame")
+
+    # Optional: keep the final frame on screen until any key is pressed
+    print("Done. Press any key in the image window to close.")
+    cv2.waitKey(0)
+
+finally:
+    # Always release the camera and close OpenCV GUI windows
+    cap.release()
+    cv2.destroyAllWindows()
