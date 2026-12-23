@@ -230,7 +230,7 @@ async def run_effect():
 @app.route("/calibrate/<int:pixel>")
 async def calibrate(pixel):
     pixels.fill((0,0,0))
-    pixels[pixel] = (255, 0, 0)
+    pixels[pixel] = (255, 255, 255)
     pixels.show()
     return f"{pixel}"
 

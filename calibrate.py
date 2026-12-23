@@ -3,7 +3,7 @@ import cv2
 import requests
 
 
-NUM_PIXELS = 150
+NUM_PIXELS = 250
 
 calibration_mode = "plus-x"
 
@@ -22,7 +22,7 @@ try:
         print(f"[{i}] Request to {endpoint} succeeded (Status: {response.status_code})")
 
         # Optional: brief pause for physical movement/camera exposure to settle
-        time.sleep(0.5)
+        time.sleep(0.2)
 
         # Flush a couple of buffered frames so you get the freshest image
         for _ in range(3):
@@ -31,7 +31,7 @@ try:
         # 2. Take a picture
         ret, frame = cap.read()
         if ret:
-            filename = f"pixel_{i}.jpg"
+            filename = f"calibration-images2/{calibration_mode}/pixel_{i}.jpg"
             cv2.imwrite(filename, frame)
             print(f"[{i}] Saved {filename}")
 
