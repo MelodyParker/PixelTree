@@ -1,11 +1,20 @@
-from flask import Flask, Response, jsonify, request
-from flask_cors import CORS
 import board
 import neopixel
 import asyncio
 from effects_engine.Effect import Effect
 from effects_engine.Effects_Engine import Effects_Engine
 
+from quart import Quart, Response, jsonify, request
+from quart_cors import cors
+
+app = Quart(__name__)
+app.url_map.strict_slashes = False
+app = cors(
+    app,
+    allow_origin="*",
+    allow_headers=["Content-Type", "Accept"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+)
 
 # Configure the system variables
 PIXEL_PIN = board.D18       # GPIO pin used
@@ -142,22 +151,9 @@ class AlternatingColorsEffect(Effect):
             await asyncio.sleep(duration)
 
 
-app = Flask(__name__)
-app.url_map.strict_slashes = False
-
-CORS(
-    app,
-    resources={
-        r"/*": {
-            "origins": "*",
-            "allow_headers": ["Content-Type", "Accept"],
-            "methods": ["GET", "POST", "OPTIONS"],
-        }
-    },
-)
 
 @app.route("/api/effects", methods=["GET"])
-def effects_api():
+async def effects_api():
     return Response(engine.effects_to_json(), mimetype="application/json")
 
 @app.route("/effect/run", methods=["POST"])
@@ -182,7 +178,7 @@ async def run_effect():
     }), 200
 
 @app.route("/calibrate/<int:pixel>")
-def calibrate(pixel):
+async def calibrate(pixel):
     pixels.fill((0,0,0))
     pixels[pixel] = (255, 0, 0)
     pixels.show()
@@ -195,7 +191,7 @@ def calibrate(pixel):
 
 # Define an additional API route
 @app.route("/leds/red/")
-def red():
+async def red():
     global pixels
     pixels.fill(RED)
     pixels.show()
@@ -203,7 +199,7 @@ def red():
     return "RED"
 
 @app.route("/leds/green/")
-def green():
+async def green():
     global pixels
     pixels.fill(GREEN)
     pixels.show()
@@ -211,7 +207,7 @@ def green():
     return "GREEN"
 
 @app.route("/leds/blue/")
-def blue():
+async def blue():
     global pixels
     pixels.fill(BLUE)
     pixels.show()
@@ -219,18 +215,16 @@ def blue():
     return "BLUE"
 
 @app.route("/leds/off/")
-def off():
+async def off():
     global pixels
     pixels.fill(CLEAR)
     pixels.show()
     print("Turned off pixels")
     return "OFF"
 
-async def main():
-    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
 
 # Start the server if the script is executed directly
+
 if __name__ == "__main__":
-    # debug=True enables auto-reload on code changes
-    # host="0.0.0.0" allows external access on your local network
-    asyncio.run(main())
+    # Quart runs its own persistent event loop; no asyncio.run() needed
+    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
