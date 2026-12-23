@@ -277,4 +277,4 @@ async def off():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
     # await engine.run_effect("alternating-colors", colors=[(255, 0, 0), (0, 220, 60), (255, 190, 0), (0, 80, 255)])
-    requests.post("0.0.0.0:5000", json={'id': 'alternating-colors', 'colors': [[255, 0, 0], [0, 220, 60], [255, 190, 0], [0, 80, 255]], 'move': False, 'direction': 1, 'duration': 1}, timeout=3)
+    requests.post("127.0.0.1:5000/effect/run/", json={'id': 'alternating-colors', 'colors': [[255, 0, 0], [0, 220, 60], [255, 190, 0], [0, 80, 255]], 'move': False, 'direction': 1, 'duration': 1}, timeout=3)
