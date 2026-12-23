@@ -150,7 +150,7 @@ class MoveUpEffect(Effect):
         for pixel in sorted_pixels:
             pixels[pixel] = (255, 255, 255)
             pixels.show()
-            await asyncio.sleep(0.1)
+            # await asyncio.sleep(0.1)
 
 
 @engine.register_effect_factory("alternating-colors", name="Alternate Colors",
