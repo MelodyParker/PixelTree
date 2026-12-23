@@ -139,7 +139,7 @@ class AlternatingColorsEffect(Effect):
     @staticmethod
     # direction 1 means forwards, direction -1 means backwards
     async def run(pixels, colors, move=False, direction=1, duration=1, *args, **kwargs):
-        print(move)
+        # print(move)
         num_colors = len(colors)
         if not move:
             for i, pixel in enumerate(pixels):
@@ -152,7 +152,7 @@ class AlternatingColorsEffect(Effect):
             for i, pixel in enumerate(pixels):
                 color = colors[(i + offset) % num_colors]
                 pixels[i] = gamma_correct(color)
-            print("here")
+            # print("here")
             pixels.show()
             offset -= direction
             await asyncio.sleep(duration)
@@ -210,7 +210,7 @@ async def effects_api():
 async def run_effect():
     # In Quart, request.get_json() must be awaited
     json_data = await request.get_json(silent=True)
-    print(json_data)
+    # print(json_data)
     if not json_data or "id" not in json_data:
         return jsonify({"status": "error", "error": "Missing effect 'id' in JSON payload"}), 400
 
@@ -241,40 +241,8 @@ async def calibrate(pixel):
 # def home():
 #     return render_template("index.html")
 
-# Define an additional API route
-@app.route("/leds/red/")
-async def red():
-    global pixels
-    pixels.fill(RED)
-    pixels.show()
-    print("Changed pixels to red")
-    return "RED"
-
-@app.route("/leds/green/")
-async def green():
-    global pixels
-    pixels.fill(GREEN)
-    pixels.show()
-    print("Changed pixels to green")
-    return "GREEN"
-
-@app.route("/leds/blue/")
-async def blue():
-    global pixels
-    pixels.fill(BLUE)
-    pixels.show()
-    print("Changed pixels to blue")
-    return "BLUE"
-
-@app.route("/leds/off/")
-async def off():
-    global pixels
-    pixels.fill(CLEAR)
-    pixels.show()
-    print("Turned off pixels")
-    return "OFF"
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
     # await engine.run_effect("alternating-colors", colors=[(255, 0, 0), (0, 220, 60), (255, 190, 0), (0, 80, 255)])
-    requests.post("127.0.0.1:5000/effect/run/", json={'id': 'alternating-colors', 'colors': [[255, 0, 0], [0, 220, 60], [255, 190, 0], [0, 80, 255]], 'move': False, 'direction': 1, 'duration': 1}, timeout=3)
+    requests.post("pi-tree:5000/effect/run/", json={'id': 'alternating-colors', 'colors': [[255, 0, 0], [0, 220, 60], [255, 190, 0], [0, 80, 255]], 'move': False, 'direction': 1, 'duration': 1}, timeout=3)
