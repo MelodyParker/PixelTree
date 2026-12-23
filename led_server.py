@@ -174,7 +174,7 @@ class MoveForward(Effect):
     @staticmethod
     async def run(pixels, *args, **kwargs):
 
-        sorted_pixels = dict(sorted(pixel_data.items(), key=lambda item: item[1]["z"]))
+        sorted_pixels = dict(sorted(pixel_data.items(), key=lambda item: item[1]["y"]))
         # while True:
         pixels.fill((0, 0, 0))
         for pixel in sorted_pixels:
