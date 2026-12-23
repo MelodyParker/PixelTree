@@ -6,6 +6,7 @@ import math
 import requests
 from effects_engine.Effect import Effect
 from effects_engine.Effects_Engine import Effects_Engine
+import json
 
 from quart import Quart, Response, jsonify, request
 from quart_cors import cors
@@ -24,6 +25,8 @@ PIXEL_PIN = board.D18       # GPIO pin used
 NUM_PIXELS = 250             # Number of NeoPixels in your strip
 BRIGHTNESS = 0.2             # Set brightness level (0.0 to 1.0)
 
+
+
 # Initialize the NeoPixel strip
 pixels = neopixel.NeoPixel(
     PIXEL_PIN, 
@@ -32,6 +35,11 @@ pixels = neopixel.NeoPixel(
     auto_write=False,
     pixel_order=neopixel.RGB
 )
+pixel_data = {}
+with open("pixels.json", "r") as f:
+    pixel_data = json.load(f)
+
+pixel_data = {i: data for i, data in enumerate(pixel_data)}
 
 # Define custom color tuples (Green, Red, Blue)
 RED = (0, 255, 0)
@@ -128,6 +136,22 @@ class FlashColorsEffect(Effect):
                 pixels.fill(color)
                 pixels.show()
                 await asyncio.sleep(duration)
+
+@engine.register_effect_factory("move-up", name="Move Up",
+                                description="Travels up pixels spatially",
+                                params=[])
+class MoveUpEffect(Effect):
+    @staticmethod
+    async def run(pixels, *args, **kwargs):
+
+        sorted_pixels = dict(sorted(pixel_data.items(), key=lambda item: item[1]["z"]))
+        # while True:
+        pixels.fill((0, 0, 0))
+        for pixel in sorted_pixels:
+            pixels[pixel] = (255, 255, 255)
+            pixels.show()
+            await asyncio.sleep(0.1)
+
 
 @engine.register_effect_factory("alternating-colors", name="Alternate Colors",
                                 description="Alternates pixels with the given colors",
