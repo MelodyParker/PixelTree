@@ -1,6 +1,7 @@
 import board
 import neopixel
 import asyncio
+import math
 from effects_engine.Effect import Effect
 from effects_engine.Effects_Engine import Effects_Engine
 
@@ -80,6 +81,10 @@ def gamma_correct(color):
     return (r_corr, g_corr, b_corr)
 
 
+def lerp(low, high, prop):
+    return low + (high - low) * prop 
+
+
 print("Starting stuff")
 
 engine = Effects_Engine(pixels)
@@ -150,6 +155,27 @@ class AlternatingColorsEffect(Effect):
             offset -= direction
             await asyncio.sleep(duration)
 
+@engine.register_effect_factory("gradient", name="Gradient", description="Gradient between given colors", params=[
+    {"type": "list color", "name": "Colors", "varname":"colors"},
+
+])
+class GradientEffect(Effect):
+    @staticmethod
+    async def run(pixels, colors, move=False, direction=1, duration=1):
+        num_colors = len(colors)
+        num_pixels = len(pixels)
+        for i, pixel in enumerate(pixels):
+            num = (i / num_pixels) * (num_colors - 1)
+            color_1 = math.floor(num)
+            color_2 = math.ceil(num)
+            frac = num - color_1
+            r1, g1, b1 = colors[color_1]
+            r2, g2, b2 = colors[color_2]
+            rg = lerp(r1, r2, frac)
+            gg = lerp(g1, g2, frac)
+            bg = lerp(b1, b2, frac)
+            pixels[i] = gamma_correct((rg, gg, bg))
+        pixels.show()
 
 
 @app.route("/api/effects", methods=["GET"])
