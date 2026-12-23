@@ -209,6 +209,7 @@ async def effects_api():
 async def run_effect():
     # In Quart, request.get_json() must be awaited
     json_data = await request.get_json(silent=True)
+    print(json_data)
     if not json_data or "id" not in json_data:
         return jsonify({"status": "error", "error": "Missing effect 'id' in JSON payload"}), 400
 
@@ -272,9 +273,6 @@ async def off():
     print("Turned off pixels")
     return "OFF"
 
-
-# Start the server if the script is executed directly
-
 if __name__ == "__main__":
-    # Quart runs its own persistent event loop; no asyncio.run() needed
     app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
+    # await engine.run_effect("alternating-colors", colors=[(255, 0, 0), (0, 220, 60), (255, 190, 0), (0, 80, 255)])
