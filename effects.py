@@ -7,7 +7,7 @@ import math
 
 PIXEL_PIN = board.D18
 NUM_PIXELS = 250
-BRIGHTNESS = 1.0
+BRIGHTNESS = 0.2
 
 def gamma_correct(color):
     # A standard gamma value for NeoPixels

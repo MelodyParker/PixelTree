@@ -1,8 +1,5 @@
 from flask import Flask, Response, jsonify, request
-from flask_cors import CORS, cross_origin
-import RPi.GPIO as GPIO         # Import Raspberry Pi GPIO library
-from time import sleep          # Import the sleep function 
-import time
+from flask_cors import CORS
 import board
 import neopixel
 import asyncio
@@ -13,7 +10,7 @@ from effects_engine.Effects_Engine import Effects_Engine
 # Configure the system variables
 PIXEL_PIN = board.D18       # GPIO pin used
 NUM_PIXELS = 250             # Number of NeoPixels in your strip
-BRIGHTNESS = 1.0            # Set brightness level (0.0 to 1.0)
+BRIGHTNESS = 0.2             # Set brightness level (0.0 to 1.0)
 
 # Initialize the NeoPixel strip
 pixels = neopixel.NeoPixel(
@@ -126,6 +123,7 @@ class AlternatingColorsEffect(Effect):
     @staticmethod
     # direction 1 means forwards, direction -1 means backwards
     async def run(pixels, colors, move=False, direction=1, duration=1, *args, **kwargs):
+        print(move)
         num_colors = len(colors)
         if not move:
             for i, pixel in enumerate(pixels):
