@@ -1,4 +1,5 @@
 import board
+import time
 import neopixel
 import asyncio
 import math
@@ -157,25 +158,46 @@ class AlternatingColorsEffect(Effect):
 
 @engine.register_effect_factory("gradient", name="Gradient", description="Gradient between given colors", params=[
     {"type": "list color", "name": "Colors", "varname":"colors"},
-
+    {"type": "bool", "name": "Move", "varname": "move"},
+    {"type": "number", "default": "1", "name": "Direction (positive = forward)", "varname": "direction"},
+    {"type": "number", "default": "1", "name": "Duration", "varname": "duration"}
 ])
 class GradientEffect(Effect):
     @staticmethod
     async def run(pixels, colors, move=False, direction=1, duration=1):
         num_colors = len(colors)
         num_pixels = len(pixels)
-        for i, pixel in enumerate(pixels):
-            num = (i / num_pixels) * (num_colors - 1)
-            color_1 = math.floor(num)
-            color_2 = math.ceil(num)
-            frac = num - color_1
-            r1, g1, b1 = colors[color_1]
-            r2, g2, b2 = colors[color_2]
-            rg = lerp(r1, r2, frac)
-            gg = lerp(g1, g2, frac)
-            bg = lerp(b1, b2, frac)
-            pixels[i] = gamma_correct((rg, gg, bg))
-        pixels.show()
+        if not move:
+            for i, pixel in enumerate(pixels):
+                num = (i / num_pixels) * (num_colors - 1)
+                color_1 = math.floor(num)
+                color_2 = math.ceil(num)
+                frac = num - color_1
+                r1, g1, b1 = colors[color_1]
+                r2, g2, b2 = colors[color_2]
+                rg = lerp(r1, r2, frac)
+                gg = lerp(g1, g2, frac)
+                bg = lerp(b1, b2, frac)
+                pixels[i] = gamma_correct((rg, gg, bg))
+            pixels.show()
+            return
+        offset = 0
+        while True:
+            for i, pixel in enumerate(pixels):
+                pixel_num = (i - offset * direction) % num_pixels
+                num = (pixel_num / num_pixels) * (num_colors - 1)
+                color_1 = math.floor(num)
+                color_2 = math.ceil(num)
+                frac = num - color_1
+                r1, g1, b1 = colors[color_1]
+                r2, g2, b2 = colors[color_2]
+                rg = lerp(r1, r2, frac)
+                gg = lerp(g1, g2, frac)
+                bg = lerp(b1, b2, frac)
+                pixels[pixel_num] = gamma_correct((rg, gg, bg))
+            pixels.show()
+            await asyncio.sleep(duration / num_pixels)
+
 
 
 @app.route("/api/effects", methods=["GET"])
