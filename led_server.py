@@ -268,7 +268,6 @@ class VerticalGradient(Effect):
             pixels.show()
             return
 
-        # Wrap seamlessly back to the first color and precompute a power-of-2 LUT
         palette.append(palette[0])
         num_segments = len(palette) - 1
         lut_size = 2048
@@ -579,8 +578,32 @@ async def calibrate(pixel):
 
 
 
+@app.before_serving
+async def start_startup_effect():
+    import os
+    startup_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "startup-effect.json")
+    try:
+        with open(startup_path, "r") as f:
+            json_data = json.load(f)
+    except FileNotFoundError:
+        print(f"No startup effect file found at {startup_path}")
+        return
+    except Exception as e:
+        print(f"Failed to read {startup_path}: {e}")
+        return
+
+    if not isinstance(json_data, dict) or "id" not in json_data:
+        print(f"Invalid {startup_path}: expected JSON object with an 'id' field")
+        return
+
+    effect_id = json_data["id"]
+    params = {key: val for key, val in json_data.items() if key != "id"}
+    try:
+        await engine.run_effect(effect_id, **params)
+        print(f"Started startup effect '{effect_id}'")
+    except Exception as e:
+        print(f"Failed to start startup effect '{effect_id}': {e}")
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
-    requests.post("pi-tree:5000/effect/run/", json={'id': 'alternating-colors', 
-                                                    'colors': [[255, 0, 0], [0, 220, 60], [255, 190, 0], [0, 80, 255]], 
-                                                    'move': False, 'direction': 1, 'duration': 1}, timeout=3)
