@@ -241,7 +241,6 @@ engine.register_effect_factory("snow", name="Snow", description="Snow effect", p
 class Snow(Effect):
     @staticmethod
     async def run(pixels, color, radius, avg_time, std_dev_time, fall_speed):
-        num_pixels = len(pixels)
         radius_2 = radius * radius
         last_snow_fall = time.time()
         next_snow_fall_duration = random.gauss(avg_time, std_dev_time)
