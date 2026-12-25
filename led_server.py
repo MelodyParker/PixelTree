@@ -184,6 +184,7 @@ class VerticalGradient(Effect):
     @staticmethod
     async def run(pixels, colors, move=False, direction=1, duration=1):
         num_colors = len(colors)
+        colors.reverse()
         vertical_distance = MAX_Z - MIN_Z
         num_pixels = len(pixels)
         if not move:
