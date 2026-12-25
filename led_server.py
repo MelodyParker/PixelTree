@@ -234,10 +234,10 @@ class VerticalGradient(Effect):
 
 @engine.register_effect_factory("snow", name="Snow", description="Snow effect", params=[
     {"type": "color", "name": "Color", "varname":"color"},
-    {"type": "number", "default": "0.3", "name": "Radius", "varname": "radius"},
-    {"type": "number", "default": "1", "name": "Average Time", "varname": "avg_time"},
-    {"type": "number", "default": "0.5", "name": "Std Dev Time", "varname": "std_dev_time"},
-    {"type": "number", "default": "1", "name": "Speed", "varname": "fall_speed"}
+    {"type": "number", "default": "0.23", "name": "Radius", "varname": "radius"},
+    {"type": "number", "default": "0.5", "name": "Average Time", "varname": "avg_time"},
+    {"type": "number", "default": "0.08", "name": "Std Dev Time", "varname": "std_dev_time"},
+    {"type": "number", "default": "0.3", "name": "Speed", "varname": "fall_speed"}
 ])
 class Snow(Effect):
     @staticmethod
