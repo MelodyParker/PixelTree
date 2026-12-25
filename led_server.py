@@ -201,6 +201,7 @@ class VerticalGradient(Effect):
                 pixels[pixel_num] = gamma_correct((rg, gg, bg))
             pixels.show()
             return
+        colors.append(colors[0])
         offset = 0
         while True:
             for pixel_num, location in pixel_data.items():
@@ -221,7 +222,7 @@ class VerticalGradient(Effect):
                 bg = lerp(b1, b2, frac)
                 pixels[pixel_num] = gamma_correct((rg, gg, bg))
             pixels.show()
-            offset += vertical_distance / (duration * 30)
+            offset += direction * vertical_distance / (duration * 30)
             await asyncio.sleep(1 / 30)
 
 
