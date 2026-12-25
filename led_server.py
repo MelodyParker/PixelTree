@@ -249,7 +249,7 @@ class Snow(Effect):
 
         radius_2 = radius * radius
         inv_radius = 1.0 / radius
-        frame_duration = 1.0 / 20.0
+        frame_duration = 1.0 / 40.0
         fall_step = fall_speed * frame_duration
         spawn_z = MAX_Z + radius
         despawn_z = MIN_Z - radius
