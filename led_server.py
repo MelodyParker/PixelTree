@@ -211,8 +211,8 @@ class VerticalGradient(Effect):
                     offset_location -= vertical_distance
                 num = ((offset_location - MIN_Z + offset) / vertical_distance) * (num_colors - 1)
                 
-                color_1 = math.floor(num)
-                color_2 = math.ceil(num)
+                color_1 = min(max(0, math.floor(num)), num_colors - 1)
+                color_2 = max(min(math.ceil(num), num_colors - 1), 0)
                 frac = num - color_1
                 r1, g1, b1 = colors[color_1]
                 r2, g2, b2 = colors[color_2]
