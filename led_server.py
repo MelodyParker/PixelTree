@@ -189,7 +189,7 @@ class VerticalGradient(Effect):
         if not move:
             for pixel_num, location in pixel_data.items():
                 num = ((location["z"] - MIN_Z) / vertical_distance) * (num_colors - 1)
-                print(num)
+                # print(num)
                 color_1 = min(max(0, math.floor(num)), num_colors - 1)
                 color_2 = max(min(math.ceil(num), num_colors - 1), 0)
                 frac = num - color_1
@@ -203,9 +203,14 @@ class VerticalGradient(Effect):
             return
         offset = 0
         while True:
-            for i, pixel in enumerate(pixels):
-                pixel_num = (i - offset * direction) % num_pixels
-                num = (i / num_pixels) * (num_colors - 1)
+            for pixel_num, location in pixel_data.items():
+                # pixel_num = (i - offset * direction) % num_pixels
+                # num = (i / num_pixels) * (num_colors - 1)
+                offset_location = location["z"] + offset
+                while offset_location > MAX_Z:
+                    offset_location -= vertical_distance
+                num = ((offset_location - MIN_Z + offset) / vertical_distance) * (num_colors - 1)
+                
                 color_1 = math.floor(num)
                 color_2 = math.ceil(num)
                 frac = num - color_1
@@ -216,8 +221,8 @@ class VerticalGradient(Effect):
                 bg = lerp(b1, b2, frac)
                 pixels[pixel_num] = gamma_correct((rg, gg, bg))
             pixels.show()
-            offset += 1
-            await asyncio.sleep(duration / num_pixels)
+            offset += vertical_distance / (duration * 30)
+            await asyncio.sleep(1 / 30)
 
 
 @engine.register_effect_factory("move-left", name="Move Left",
