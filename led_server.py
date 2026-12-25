@@ -265,7 +265,7 @@ class Snow(Effect):
                     prev_r, prev_g, prev_b = frame_colors.get(pixel_num, (0, 0, 0))
                     frame_colors[pixel_num] = (max(prev_r, new_r), max(prev_g, new_g), max(prev_b, new_b))
                 active_snowflakes[i] = (snowflake[0], snowflake[1], snowflake[2] - fall_speed / 20)
-                if active_snowflakes[i][2] > MAX_Z + radius:
+                if active_snowflakes[i][2] < -radius:
                     active_snowflakes.pop(i)
             for pixel_num, px_color in frame_colors.items():
                 pixels[pixel_num] = px_color
