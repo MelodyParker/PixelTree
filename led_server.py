@@ -145,10 +145,10 @@ class MoveUpEffect(Effect):
 
         sorted_pixels = dict(sorted(pixel_data.items(), key=lambda item: item[1]["z"]))
         # while True:
-        pixels.fill((0, 0, 0))
         start_z_level = 0
         reset_z_level = 1.8
         while True:
+            pixels.fill((0, 0, 0))
             z_level = start_z_level
             num_iterations = duration * 30
             for i in range(num_iterations):
