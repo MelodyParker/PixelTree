@@ -202,6 +202,7 @@ class VerticalGradient(Effect):
             pixels.show()
             return
         colors.append(colors[0])
+        num_colors += 1
         offset = 0
         while True:
             for pixel_num, location in pixel_data.items():
