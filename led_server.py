@@ -1,6 +1,7 @@
 import board
 import neopixel
 import asyncio
+from bisect import bisect_left, bisect_right
 import math
 import requests
 import random
@@ -241,36 +242,96 @@ class VerticalGradient(Effect):
 class Snow(Effect):
     @staticmethod
     async def run(pixels, color, radius, avg_time, std_dev_time, fall_speed):
-        radius_2 = radius * radius
-        last_snow_fall = time.time()
-        next_snow_fall_duration = random.gauss(avg_time, std_dev_time)
-        active_snowflakes = [(random.gauss((MAX_X + MIN_X) / 2, (MAX_X - MIN_X) / 4), random.gauss((MAX_Y + MIN_Y) / 2, (MAX_Y - MIN_Y) / 4), MAX_Z + radius)]
-        while True:
-            if (time.time() - last_snow_fall >= next_snow_fall_duration):
-                new_snow_flake_pos = (random.gauss((MAX_X + MIN_X) / 2, (MAX_X - MIN_X) / 4), random.gauss((MAX_Y + MIN_Y) / 2, (MAX_Y - MIN_Y) / 4), MAX_Z + radius)
-                active_snowflakes.append(new_snow_flake_pos)
-                last_snow_fall = time.time()
-                next_snow_fall_duration = random.gauss(avg_time, std_dev_time)
+        if radius <= 0:
             pixels.fill((0, 0, 0))
-            frame_colors = {}
-            starting_len = len(active_snowflakes)
-            for j, snowflake in enumerate(reversed(active_snowflakes)):
-                i = starting_len - j - 1
-                for pixel_num, location in pixel_data.items():
-                    dist_2 = (snowflake[0] - location["x"]) * (snowflake[0] - location["x"]) + (snowflake[1] - location["y"]) * (snowflake[1] - location["y"]) + (snowflake[2] - location["z"]) * (snowflake[2] - location["z"])
-                    if dist_2 > radius_2:
-                        continue
-                    frac = math.sqrt(dist_2) / radius
-                    new_r, new_g, new_b = gamma_correct((lerp(color[0], 0, frac), lerp(color[1], 0, frac), lerp(color[2], 0, frac)))
-                    prev_r, prev_g, prev_b = frame_colors.get(pixel_num, (0, 0, 0))
-                    frame_colors[pixel_num] = (max(prev_r, new_r), max(prev_g, new_g), max(prev_b, new_b))
-                active_snowflakes[i] = (snowflake[0], snowflake[1], snowflake[2] - fall_speed / 20)
-                if active_snowflakes[i][2] < -radius:
-                    active_snowflakes.pop(i)
-            for pixel_num, px_color in frame_colors.items():
-                pixels[pixel_num] = px_color
             pixels.show()
-            await asyncio.sleep(1 / 20)
+            return
+
+        radius_2 = radius * radius
+        inv_radius = 1.0 / radius
+        frame_duration = 1.0 / 20.0
+        fall_step = fall_speed * frame_duration
+        spawn_z = MAX_Z + radius
+        despawn_z = MIN_Z - radius
+
+        x_mean = (MAX_X + MIN_X) / 2
+        x_std = (MAX_X - MIN_X) / 4
+        y_mean = (MAX_Y + MIN_Y) / 2
+        y_std = (MAX_Y - MIN_Y) / 4
+
+        cr, cg, cb = color
+        sqrt = math.sqrt
+        gauss = random.gauss
+        monotonic = time.monotonic
+
+        # Pre-extract pixel coordinates sorted by z for fast vertical slice lookup
+        sorted_pixels = sorted(
+            ((pixel_num, loc["x"], loc["y"], loc["z"]) for pixel_num, loc in pixel_data.items()),
+            key=lambda p: p[3],
+        )
+        num_pixels = len(sorted_pixels)
+        pixel_indices = [p[0] for p in sorted_pixels]
+        pixel_coords = [(p[1], p[2], p[3]) for p in sorted_pixels]
+        pixel_z = [p[3] for p in sorted_pixels]
+
+        pixels.fill((0, 0, 0))
+        prev_lit = []
+
+        now = monotonic()
+        last_snow_fall = now
+        next_snow_fall_duration = gauss(avg_time, std_dev_time)
+        next_frame_time = now
+        active_snowflakes = [(gauss(x_mean, x_std), gauss(y_mean, y_std), spawn_z)]
+
+        while True:
+            now = monotonic()
+            if now - last_snow_fall >= next_snow_fall_duration:
+                active_snowflakes.append((gauss(x_mean, x_std), gauss(y_mean, y_std), spawn_z))
+                last_snow_fall = now
+                next_snow_fall_duration = gauss(avg_time, std_dev_time)
+
+            # Because color and radius are identical for all snowflakes and gamma_correct(lerp(...))
+            # decreases monotonically with distance, max-per-channel equals the color of the closest flake.
+            min_dist_2 = [radius_2] * num_pixels
+            lit_indices = []
+            next_snowflakes = []
+
+            for sx, sy, sz in active_snowflakes:
+                lo = bisect_left(pixel_z, sz - radius)
+                hi = bisect_right(pixel_z, sz + radius)
+                for idx in range(lo, hi):
+                    px, py, pz = pixel_coords[idx]
+                    dx = sx - px
+                    dy = sy - py
+                    dz = sz - pz
+                    dist_2 = dx * dx + dy * dy + dz * dz
+                    if dist_2 < min_dist_2[idx]:
+                        if min_dist_2[idx] == radius_2:
+                            lit_indices.append(idx)
+                        min_dist_2[idx] = dist_2
+                sz -= fall_step
+                if sz >= despawn_z:
+                    next_snowflakes.append((sx, sy, sz))
+
+            active_snowflakes = next_snowflakes
+
+            for idx in prev_lit:
+                if min_dist_2[idx] == radius_2:
+                    pixels[pixel_indices[idx]] = (0, 0, 0)
+            for idx in lit_indices:
+                frac = sqrt(min_dist_2[idx]) * inv_radius
+                pixels[pixel_indices[idx]] = gamma_correct((lerp(cr, 0, frac), lerp(cg, 0, frac), lerp(cb, 0, frac)))
+            prev_lit = lit_indices
+
+            pixels.show()
+
+            next_frame_time += frame_duration
+            sleep_for = next_frame_time - monotonic()
+            if sleep_for > 0:
+                await asyncio.sleep(sleep_for)
+            else:
+                next_frame_time = monotonic()
+                await asyncio.sleep(0)
 
 
 @engine.register_effect_factory("move-left", name="Move Left",
