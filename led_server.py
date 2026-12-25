@@ -208,8 +208,10 @@ class VerticalGradient(Effect):
                 # pixel_num = (i - offset * direction) % num_pixels
                 # num = (i / num_pixels) * (num_colors - 1)
                 offset_location = location["z"] + offset
-                while offset_location > MAX_Z:
+                while direction > 0 and offset_location > MAX_Z:
                     offset_location -= vertical_distance
+                while direction < 0 and offset_location < MIN_Z:
+                    offset_location += vertical_distance
                 num = ((offset_location - MIN_Z) / vertical_distance) * (num_colors - 1)
                 # print(num)
                 color_1 = min(max(0, math.floor(num)), num_colors - 1)
