@@ -1,5 +1,4 @@
 import board
-import time
 import neopixel
 import asyncio
 import math
@@ -139,14 +138,26 @@ class FlashColorsEffect(Effect):
 
 @engine.register_effect_factory("move-up", name="Move Up",
                                 description="Travels up pixels spatially",
-                                params=[])
+                                params=[{"type": "number", "name": "Duration", "varname": "duration"}])
 class MoveUpEffect(Effect):
     @staticmethod
-    async def run(pixels, *args, **kwargs):
+    async def run(pixels, duration, *args, **kwargs):
 
         sorted_pixels = dict(sorted(pixel_data.items(), key=lambda item: item[1]["z"]))
         # while True:
         pixels.fill((0, 0, 0))
+        start_z_level = 0
+        reset_z_level = 1.8
+        while True:
+            z_level = start_z_level
+            num_iterations = duration * 30
+            for i in range(num_iterations):
+                z_level += (reset_z_level - start_z_level) / num_iterations
+                for pixel, location in sorted_pixels.items():
+                    if location["z"] <= z_level:
+                        pixels[pixel] = (255, 255, 255)
+                pixels.show()
+                await asyncio.sleep(1/30)
         for pixel in sorted_pixels:
             pixels[pixel] = (255, 255, 255)
             pixels.show()
@@ -167,8 +178,8 @@ class MoveLeft(Effect):
             pixels.show()
             # await asyncio.sleep(0.1)
 
-@engine.register_effect_factory("move-forward", name="Move Forward",
-                                description="Travels forward through pixels spatially",
+@engine.register_effect_factory("move-backward", name="Move Backward",
+                                description="Travels backward through pixels spatially",
                                 params=[])
 class MoveForward(Effect):
     @staticmethod
@@ -289,13 +300,10 @@ async def calibrate(pixel):
     pixels.show()
     return f"{pixel}"
 
-# Define the root route
-# @app.route("/")
-# def home():
-#     return render_template("index.html")
 
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
-    # await engine.run_effect("alternating-colors", colors=[(255, 0, 0), (0, 220, 60), (255, 190, 0), (0, 80, 255)])
-    requests.post("pi-tree:5000/effect/run/", json={'id': 'alternating-colors', 'colors': [[255, 0, 0], [0, 220, 60], [255, 190, 0], [0, 80, 255]], 'move': False, 'direction': 1, 'duration': 1}, timeout=3)
+    requests.post("pi-tree:5000/effect/run/", json={'id': 'alternating-colors', 
+                                                    'colors': [[255, 0, 0], [0, 220, 60], [255, 190, 0], [0, 80, 255]], 
+                                                    'move': False, 'direction': 1, 'duration': 1}, timeout=3)
