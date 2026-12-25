@@ -22,6 +22,7 @@ class Effects_Engine:
     
     def register_effect_factory(self, id, name, description, params):
         def decorator(cls):
+            print(id)
             self.register_effect(cls, id, name, description, params)
             return cls
         return decorator
