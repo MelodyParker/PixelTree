@@ -3,6 +3,8 @@ import neopixel
 import asyncio
 import math
 import requests
+import random
+import time
 from effects_engine.Effect import Effect
 from effects_engine.Effects_Engine import Effects_Engine
 import json
@@ -228,6 +230,42 @@ class VerticalGradient(Effect):
             pixels.show()
             offset += direction * vertical_distance / (duration * 30)
             await asyncio.sleep(1 / 30)
+
+engine.register_effect_factory("snow", name="Snow", description="Snow effect", params=[
+    {"type": "color", "name": "Color", "varname":"color"},
+    {"type": "number", "default": "0.3", "name": "Radius", "varname": "radius"},
+    {"type": "number", "default": "1", "name": "Average Time", "varname": "avg_time"},
+    {"type": "number", "default": "0.5", "name": "Std Dev Time", "varname": "std_dev_time"},
+    {"type": "number", "default": "1", "name": "Speed", "varname": "fall_speed"}
+])
+class Snow(Effect):
+    @staticmethod
+    async def run(pixels, color, radius, avg_time, std_dev_time, fall_speed):
+        num_pixels = len(pixels)
+        radius_2 = radius * radius
+        last_snow_fall = time.time()
+        next_snow_fall_duration = random.gauss(avg_time, std_dev_time)
+        active_snowflakes = [(random.gauss((MAX_X + MIN_Y) / 2, (MAX_X - MIN_Y) / 4), random.gauss((MAX_Y + MIN_Y) / 2, (MAX_X - MIN_Y) / 4), -radius)]
+        while True:
+            if (time.time() - last_snow_fall >= next_snow_fall_duration):
+                new_snow_flake_pos = (random.gauss((MAX_X + MIN_Y) / 2, (MAX_X - MIN_Y) / 4), random.gauss((MAX_Y + MIN_Y) / 2, (MAX_X - MIN_Y) / 4), -radius)
+                active_snowflakes.append(new_snow_flake_pos)
+                last_snow_fall = time.time()
+                next_snow_fall_duration = random.gauss(avg_time, std_dev_time)
+            pixels.fill((0, 0, 0))
+            starting_len = len(active_snowflakes)
+            for j, snowflake in enumerate(reversed(active_snowflakes)):
+                i = starting_len - j - 1
+                for pixel_num, location in pixel_data.items():
+                    dist_2 = (snowflake[0] - location["x"]) * (snowflake[0] - location["x"]) + (snowflake[1] - location["y"]) * (snowflake[1] - location["y"]) + (snowflake[2] - location["z"]) * (snowflake[2] - location["z"])
+                    if dist_2 > radius_2:
+                        continue
+                    frac = dist_2 / radius_2
+                    pixels[pixel_num] = (lerp(color[0], 0, frac), lerp(color[1], 0, frac), lerp(color[2], 0, frac))
+                active_snowflakes[i] = (snowflake[0], snowflake[1], snowflake[2] + fall_speed / 20)
+                if active_snowflakes[i][2] > MAX_Z + radius:
+                    active_snowflakes.pop(i)
+            await asyncio.sleep(1 / 20)
 
 
 @engine.register_effect_factory("move-left", name="Move Left",
