@@ -24,6 +24,16 @@ PIXEL_PIN = board.D18       # GPIO pin used
 NUM_PIXELS = 250             # Number of NeoPixels in your strip
 BRIGHTNESS = 0.2             # Set brightness level (0.0 to 1.0)
 
+MIN_X = 0.1
+MAX_X = 0.9
+
+MIN_Y = 0.06
+MAX_Y = 0.91
+
+MIN_Z = 0.1
+MAX_Z = 1.77
+
+
 
 
 # Initialize the NeoPixel strip
@@ -139,14 +149,14 @@ class FlashColorsEffect(Effect):
 @engine.register_effect_factory("move-up", name="Move Up",
                                 description="Travels up pixels spatially",
                                 params=[{"type": "number", "name": "Duration", "varname": "duration"}])
-class MoveUpEffect(Effect):
+class MoveUp(Effect):
     @staticmethod
     async def run(pixels, duration, *args, **kwargs):
 
         sorted_pixels = dict(sorted(pixel_data.items(), key=lambda item: item[1]["z"]))
         # while True:
-        start_z_level = 0
-        reset_z_level = 1.8
+        start_z_level = MIN_Z
+        reset_z_level = MAX_Z
         while True:
             pixels.fill((0, 0, 0))
             z_level = start_z_level
@@ -162,6 +172,52 @@ class MoveUpEffect(Effect):
             pixels[pixel] = (255, 255, 255)
             pixels.show()
             # await asyncio.sleep(0.1)
+
+
+@engine.register_effect_factory("vertical-gradient", name="Vertical Gradient", description="Vertical gradient between given colors", params=[
+    {"type": "list color", "name": "Colors", "varname":"colors"},
+    {"type": "bool", "name": "Move", "varname": "move"},
+    {"type": "number", "default": "1", "name": "Direction (positive = forward)", "varname": "direction"},
+    {"type": "number", "default": "1", "name": "Duration", "varname": "duration"}
+])
+class VerticalGradient(Effect):
+    @staticmethod
+    async def run(pixels, colors, move=False, direction=1, duration=1):
+        num_colors = len(colors)
+        vertical_distance = MAX_Z = MIN_Z
+        num_pixels = len(pixels)
+        if not move:
+            for pixel_num, location in pixel_data.items():
+                num = ((location["z"] - MIN_Z) / vertical_distance) * (num_colors - 1)
+                color_1 = math.floor(num)
+                color_2 = math.ceil(num)
+                frac = num - color_1
+                r1, g1, b1 = colors[color_1]
+                r2, g2, b2 = colors[color_2]
+                rg = lerp(r1, r2, frac)
+                gg = lerp(g1, g2, frac)
+                bg = lerp(b1, b2, frac)
+                pixels[pixel_num] = gamma_correct((rg, gg, bg))
+            pixels.show()
+            return
+        offset = 0
+        while True:
+            for i, pixel in enumerate(pixels):
+                pixel_num = (i - offset * direction) % num_pixels
+                num = (i / num_pixels) * (num_colors - 1)
+                color_1 = math.floor(num)
+                color_2 = math.ceil(num)
+                frac = num - color_1
+                r1, g1, b1 = colors[color_1]
+                r2, g2, b2 = colors[color_2]
+                rg = lerp(r1, r2, frac)
+                gg = lerp(g1, g2, frac)
+                bg = lerp(b1, b2, frac)
+                pixels[pixel_num] = gamma_correct((rg, gg, bg))
+            pixels.show()
+            offset += 1
+            await asyncio.sleep(duration / num_pixels)
+
 
 @engine.register_effect_factory("move-left", name="Move Left",
                                 description="Travels left through pixels spatially",
