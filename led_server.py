@@ -188,7 +188,7 @@ class VerticalGradient(Effect):
         num_pixels = len(pixels)
         if not move:
             for pixel_num, location in pixel_data.items():
-                num = ((location["z"] - MIN_Z) / vertical_distance) * (num_colors + 1)
+                num = ((location["z"] - MIN_Z) / vertical_distance) * (num_colors - 1)
                 print(num)
                 color_1 = min(max(0, math.floor(num)), num_colors - 1)
                 color_2 = max(min(math.ceil(num), num_colors - 1), 0)
