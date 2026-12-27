@@ -23,7 +23,7 @@ app = cors(
 )
 
 # Configure the system variables
-PIXEL_PIN = board.D18       # GPIO pin used
+PIXEL_PIN = board.D13       # GPIO pin used
 NUM_PIXELS = 250             # Number of NeoPixels in your strip
 BRIGHTNESS = 0.2             # Set brightness level (0.0 to 1.0)
 
