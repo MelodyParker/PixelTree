@@ -117,8 +117,11 @@ class OffEffect(Effect):
         pixels.fill((0, 0, 0))
         pixels.show()
 
-@engine.register_effect_factory("glitch", name="Glitch", description="Noisy glitches", params=[{"type": "list color", "name": "Colors", "varname": "colors"}, {"type": "number", "name": "Speed", "varname": "speed"}])
-class Glitches(Effect):
+@engine.register_effect_factory("glitch", name="Glitch", description="Noisy glitches", params=[
+    {"type": "list color", "name": "Colors", "varname":"colors"},
+    {"type": "number", "default": "1", "name": "Speed", "varname": "speed"}
+])
+class Glitch(Effect):
     @staticmethod
     async def run(pixels, colors, speed, *args, **kwargs):
         while True:
