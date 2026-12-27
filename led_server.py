@@ -578,31 +578,31 @@ async def calibrate(pixel):
 
 
 
-# @app.before_serving
-# async def start_startup_effect():
-#     import os
-#     startup_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "startup-effect.json")
-#     try:
-#         with open(startup_path, "r") as f:
-#             json_data = json.load(f)
-#     except FileNotFoundError:
-#         print(f"No startup effect file found at {startup_path}")
-#         return
-#     except Exception as e:
-#         print(f"Failed to read {startup_path}: {e}")
-#         return
+@app.before_serving
+async def start_startup_effect():
+    import os
+    startup_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "startup-effect.json")
+    try:
+        with open(startup_path, "r") as f:
+            json_data = json.load(f)
+    except FileNotFoundError:
+        print(f"No startup effect file found at {startup_path}")
+        return
+    except Exception as e:
+        print(f"Failed to read {startup_path}: {e}")
+        return
 
-#     if not isinstance(json_data, dict) or "id" not in json_data:
-#         print(f"Invalid {startup_path}: expected JSON object with an 'id' field")
-#         return
+    if not isinstance(json_data, dict) or "id" not in json_data:
+        print(f"Invalid {startup_path}: expected JSON object with an 'id' field")
+        return
 
-#     effect_id = json_data["id"]
-#     params = {key: val for key, val in json_data.items() if key != "id"}
-#     try:
-#         await engine.run_effect(effect_id, **params)
-#         print(f"Started startup effect '{effect_id}'")
-#     except Exception as e:
-#         print(f"Failed to start startup effect '{effect_id}': {e}")
+    effect_id = json_data["id"]
+    params = {key: val for key, val in json_data.items() if key != "id"}
+    try:
+        await engine.run_effect(effect_id, **params)
+        print(f"Started startup effect '{effect_id}'")
+    except Exception as e:
+        print(f"Failed to start startup effect '{effect_id}': {e}")
 
 
 if __name__ == "__main__":
