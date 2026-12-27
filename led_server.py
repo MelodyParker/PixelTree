@@ -117,6 +117,16 @@ class OffEffect(Effect):
         pixels.fill((0, 0, 0))
         pixels.show()
 
+@engine.register_effect_factory("glitch", name="Glitch", description="Noisy glitches", params=[])
+class Glitches(Effect):
+    @staticmethod
+    async def run(pixels, *args, **kwargs):
+        while True:
+            for i in range(NUM_PIXELS):
+                pixels[i] = (random.randrange(256), random.randrange(256), random.randrange(256))
+            pixels.show()
+            await asyncio.sleep(0.02)
+
 @engine.register_effect_factory("fill-red", name="Fill Red", description="Colors all LEDs red", params=[])
 class FillRedEffect(Effect):
     @staticmethod
