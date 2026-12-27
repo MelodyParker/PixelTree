@@ -123,7 +123,7 @@ class Glitches(Effect):
     async def run(pixels, *args, **kwargs):
         while True:
             for i in range(NUM_PIXELS):
-                pixels[i] = (random.randrange(256), random.randrange(256), random.randrange(256))
+                pixels[i] = random.choice([(255, 0, 0), (0, 255, 0), (0, 0, 255)])
             pixels.show()
             await asyncio.sleep(0.02)
 
