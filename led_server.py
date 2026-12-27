@@ -126,7 +126,7 @@ class Glitch(Effect):
     async def run(pixels, colors, speed, *args, **kwargs):
         while True:
             for i in range(NUM_PIXELS):
-                pixels[i] = random.choice(colors)
+                pixels[i] = gamma_correct(random.choice(colors))
             pixels.show()
             await asyncio.sleep(1 / speed)
 
